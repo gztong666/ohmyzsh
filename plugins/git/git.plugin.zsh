@@ -109,11 +109,12 @@ function grename() {
 
 # Similar to `gunwip` but recursive "Unwips" all recent `--wip--` commits not just the last one
 function gunwipall() {
-  local _commit=$(git log --grep='--wip--' --invert-grep --max-count=1 --format=format:%H)
-
-  # Check if a commit without "--wip--" was found and it's not the same as HEAD
-  if [[ "$_commit" != "$(git rev-parse HEAD)" ]]; then
-    git reset $_commit || return 1
+  local commit head
+  commit=$(git log --grep='--wip--' --invert-grep --max-count=1 --format=format:%H) || return $?
+  [[ -n "$commit" ]] || return 0
+  head=$(git rev-parse HEAD) || return $?
+  if [[ "$commit" != "$head" ]]; then
+    git reset "$commit" || return 1
   fi
 }
 
